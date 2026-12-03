@@ -33,9 +33,18 @@ export function autoHomeDescription(location: Location) {
 /** "[Service] in [City] | Painter1" */
 export const pageTitle = (service: string, location: Location) => `${service} in ${cityName(location)} | Painter1`
 
-/** The location's LocalBusiness (HousePainter) node, without reviews; also used as a Service provider */
-export function businessNode(location: Location) {
+/** Studio rating and review count as schema.org AggregateRating; none unless both are set */
+export const aggregateRating = (location: Location) =>
+  location.rating && location.reviewsCount ? { '@type': 'AggregateRating', ratingValue: location.rating, reviewCount: location.reviewsCount, bestRating: 5 } : undefined
+
+/**
+ * The location's LocalBusiness (HousePainter) node; also the provider of a Service or an ImageGallery.
+ * Reviews are marked up only here, and only together with aggregateRating (Search Console "Review
+ * snippets", Dec 3): without a Studio rating and count, no Review markup at all.
+ */
+export function businessNode(location: Location, reviews: Review[] = []) {
   const url = absoluteUrl(`/${location.slug}`)
+  const rating = aggregateRating(location)
   const social = Object.values(location.socialLinks ?? {}).filter(Boolean)
   const address = publicAddress(location)
 
@@ -59,24 +68,17 @@ export function businessNode(location: Location) {
       addressCountry: 'US',
     },
     areaServed: location.serviceCities ? areaServedCities(location).map((name) => ({ '@type': 'City', name })) : undefined,
-    aggregateRating:
-      location.rating && location.reviewsCount
-        ? { '@type': 'AggregateRating', ratingValue: location.rating, reviewCount: location.reviewsCount, bestRating: 5 }
-        : undefined,
+    aggregateRating: rating,
     sameAs: social.length ? social : undefined,
+    review: rating && reviews.length ? reviews.map(reviewSchema) : undefined,
   }
 }
 
 export function localBusinessSchema(location: Location) {
-  const reviews = homepageReviews(location)
-  return {
-    '@context': 'https://schema.org',
-    ...businessNode(location),
-    review: reviews.length ? reviews.map(reviewSchema) : undefined,
-  }
+  return { '@context': 'https://schema.org', ...businessNode(location, homepageReviews(location)) }
 }
 
-/** schema.org Service offered by the location, with the reviews tagged for it */
+/** schema.org Service offered by the location. The reviews tagged for it go on its provider (the business), never on the Service. */
 export function serviceSchema({ location, name, path, description, reviews }: { location: Location; name: string; path: string; description?: string; reviews: Review[] }) {
   return {
     '@context': 'https://schema.org',
@@ -89,8 +91,7 @@ export function serviceSchema({ location, name, path, description, reviews }: { 
       !marketName(location) && location.address?.city?.trim()
         ? { '@type': 'City', name: location.address.city.trim() }
         : { '@type': 'Place', name: cityOrPlace(location) },
-    provider: businessNode(location),
-    review: reviews.length ? reviews.map(reviewSchema) : undefined,
+    provider: businessNode(location, reviews),
   }
 }
 
