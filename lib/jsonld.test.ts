@@ -107,6 +107,8 @@ test('the homepage HousePainter: address, phone, hours, founder, sameAs, areaSer
     { '@type': 'City', name: 'Maryville, TN' },
   ])
   assert.match(String(home.image), /^https:\/\/cdn\.sanity\.io\/images\/.+hero/)
+  // A clean URL: no ?dpl= or other query string (Rich Results Test, Dec 3)
+  assert.equal(home.logo, 'https://www.painter1.com/painter1-logo.svg')
 })
 
 test('address shown as city and state only: no street or ZIP in the data either', () => {
