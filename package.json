@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "test": "node --test \"lib/**/*.test.ts\" \"scripts/**/*.test.ts\""
+    "test": "node --import ./scripts/test/register.mjs --test \"lib/**/*.test.ts\" \"scripts/**/*.test.ts\""
   },
   "dependencies": {
     "@sanity/client": "^7.27.0",
