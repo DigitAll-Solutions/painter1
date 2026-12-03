@@ -10,7 +10,7 @@ import EstimateSurvey from '@/components/estimate/EstimateSurvey'
 import { fillConsentBlocks } from '@/lib/consent'
 import { fillTokens, ownerOrTeam } from '@/lib/estimate-survey'
 import { bookingUrl, telHref } from '@/lib/location'
-import { breadcrumbSchema, cityName } from '@/lib/seo'
+import { breadcrumbSchema, cityName, webPageSchema } from '@/lib/seo'
 import { absoluteUrl } from '@/lib/site'
 import { tokenValues } from '@/lib/tokens'
 import { turnstileSiteKey } from '@/lib/turnstile'
@@ -78,6 +78,7 @@ export default async function FreeEstimatePage({ params }: PageProps<'/[location
           { name: 'Free Estimate', url: absoluteUrl(`/${location.slug}/free-estimate`) },
         ])}
       />
+      <JsonLd data={webPageSchema({ location, name: `Free Estimate | ${location.name}`, path: `/${location.slug}/free-estimate` })} />
       <section className="bg-mist">
         <div className="mx-auto max-w-2xl px-4 pt-5 pb-12 md:pt-10 md:pb-20">
           <h1 className="text-sm font-bold tracking-[0.15em] text-cta-dark uppercase">Free estimate · {location.name}</h1>

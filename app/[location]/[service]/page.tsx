@@ -111,8 +111,8 @@ export default async function ServicePage({ params }: PageProps<'/[location]/[se
           name: service.title,
           path,
           description: service.metaDescription ? fill(service.metaDescription) : undefined,
-          // Only reviews actually tagged with this service; fill-in reviews stay on the homepage's LocalBusiness
-          reviews: reviews.filter((review) => review.services?.includes(service._id)),
+          // The first before/after pair's after photo, else the hero photo
+          image: pairs[0]?.after ?? heroImage,
         })}
       />
       <JsonLd

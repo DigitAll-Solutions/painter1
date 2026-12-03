@@ -21,13 +21,3 @@ export function serviceReviews(location: Location, serviceId: string, count = 3)
   const general = all.filter(isGeneralReview)
   return { reviews: [...tagged, ...general].slice(0, count), tagged: false }
 }
-
-/** schema.org Review for JSON-LD */
-export const reviewSchema = (review: Review) => ({
-  '@type': 'Review',
-  author: { '@type': 'Person', name: review.reviewerName },
-  datePublished: review.reviewDate,
-  reviewBody: review.reviewText,
-  reviewRating: { '@type': 'Rating', ratingValue: review.rating ?? 5, bestRating: 5, worstRating: 1 },
-  ...(review.source ? { publisher: { '@type': 'Organization', name: review.source } } : {}),
-})
