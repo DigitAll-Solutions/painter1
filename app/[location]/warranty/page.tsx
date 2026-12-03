@@ -10,7 +10,7 @@ import SanityImage from '@/components/SanityImage'
 import Rich, { fillWarranty } from '@/components/warranty/Rich'
 import WarrantyShield from '@/components/warranty/WarrantyShield'
 import { hasWarrantyPage } from '@/lib/location'
-import { breadcrumbSchema } from '@/lib/seo'
+import { breadcrumbSchema, webPageSchema } from '@/lib/seo'
 import { absoluteUrl } from '@/lib/site'
 import { hotspotPosition } from '@/lib/image'
 import { tokenValues } from '@/lib/tokens'
@@ -56,6 +56,7 @@ export default async function WarrantyPage({ params }: PageProps<'/[location]/wa
           { name: 'Warranty', url: absoluteUrl(`/${location.slug}/warranty`) },
         ])}
       />
+      <JsonLd data={webPageSchema({ location, name: `Warranty | ${location.name}`, path: `/${location.slug}/warranty` })} />
 
       {/* Hero */}
       <section className="bg-navy text-white">

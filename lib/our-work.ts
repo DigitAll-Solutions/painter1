@@ -1,4 +1,4 @@
-import { businessNode, cityName } from './seo'
+import { businessRef, cityName } from './seo'
 import { absoluteUrl } from './site'
 import { fillTokens, tokenValues } from './tokens'
 import { urlFor } from '@/sanity/lib/image'
@@ -29,7 +29,6 @@ export function ourWorkCopy(location: Location) {
 
 /** schema.org ImageGallery with one ImageObject per photo (pairs give two) */
 export function imageGallerySchema(location: Location, cards: WorkCard[], name: string) {
-  const business = businessNode(location)
   const { state } = tokenValues(location)
   const photo = (image: GalleryImage, title: string, role?: 'before' | 'after') => {
     const dims = image.asset.metadata?.dimensions
@@ -57,7 +56,7 @@ export function imageGallerySchema(location: Location, cards: WorkCard[], name: 
     '@type': 'ImageGallery',
     name,
     url: absoluteUrl(ourWorkPath(location)),
-    provider: business,
+    provider: businessRef(location),
     image: cards.flatMap((card) => (card.before ? [photo(card.before, card.title, 'before'), photo(card.image, card.title, 'after')] : [photo(card.image, card.title)])),
   }
 }

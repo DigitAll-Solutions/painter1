@@ -1,9 +1,9 @@
-import { homepageReviews, reviewSchema } from './reviews'
 import { areaServedCities, cityOnly, publicAddress } from './nap'
+import { openingHours } from './opening-hours'
 import { cityOrPlace, cityStateOrPlace, marketName } from './place'
 import { absoluteUrl } from './site'
 import { urlFor } from '@/sanity/lib/image'
-import type { Location, Review } from '@/sanity/lib/types'
+import type { Location, SanityImage } from '@/sanity/lib/types'
 
 /** The market name ("Upstate SC"), else "Knoxville, TN"; without an address yet, the place part of the name, never the full name */
 export const cityName = (location: Location) => cityStateOrPlace(location)
@@ -33,24 +33,37 @@ export function autoHomeDescription(location: Location) {
 /** "[Service] in [City] | Painter1" */
 export const pageTitle = (service: string, location: Location) => `${service} in ${cityName(location)} | Painter1`
 
-/** Studio rating and review count as schema.org AggregateRating; none unless both are set */
-export const aggregateRating = (location: Location) =>
-  location.rating && location.reviewsCount ? { '@type': 'AggregateRating', ratingValue: location.rating, reviewCount: location.reviewsCount, bestRating: 5 } : undefined
-
-/**
- * The location's LocalBusiness (HousePainter) node; also the provider of a Service or an ImageGallery.
- * Reviews are marked up only here, and only together with aggregateRating (Search Console "Review
- * snippets", Dec 3): without a Studio rating and count, no Review markup at all.
+/*
+ * Search data model (Dec 3, Rick): the full HousePainter is on the location homepage only, with the @id
+ * below; every other page refers to it by that @id. No Review or AggregateRating markup on any page (Google
+ * shows no stars for a business's own reviews; Search Console flagged them under the Service node). The
+ * visible reviews are unchanged. Tested in jsonld.test.ts.
  */
-export function businessNode(location: Location, reviews: Review[] = []) {
+
+/** "https://www.painter1.com/knoxville#business" */
+export const businessId = (location: Pick<Location, 'slug'>) => `${absoluteUrl(`/${location.slug}`)}#business`
+
+/** A reference to the homepage's HousePainter, for every other page */
+export const businessRef = (location: Pick<Location, 'slug' | 'name'>) => ({ '@type': 'HousePainter', '@id': businessId(location), name: location.name })
+
+/** Service cities as schema.org City nodes ("Farragut, TN"); without a list, the office city or the place */
+function areaServed(location: Location) {
+  const cities = areaServedCities(location)
+  if (cities.length) return cities.map((name) => ({ '@type': 'City', name }))
+  const city = location.address?.city?.trim()
+  const state = location.address?.state?.trim()
+  return !marketName(location) && city ? { '@type': 'City', name: state ? `${city}, ${state}` : city } : { '@type': 'Place', name: cityOrPlace(location) }
+}
+
+/** The location's full HousePainter (LocalBusiness) node: on the location homepage only */
+export function businessNode(location: Location) {
   const url = absoluteUrl(`/${location.slug}`)
-  const rating = aggregateRating(location)
   const social = Object.values(location.socialLinks ?? {}).filter(Boolean)
   const address = publicAddress(location)
 
   return {
     '@type': 'HousePainter',
-    '@id': `${url}#business`,
+    '@id': businessId(location),
     name: location.name,
     url,
     telephone: location.phone,
@@ -58,7 +71,7 @@ export function businessNode(location: Location, reviews: Review[] = []) {
     image: location.heroImage ? urlFor(location.heroImage).width(1200).url() : undefined,
     logo: absoluteUrl('/painter1-logo.svg'),
     slogan: location.tagline,
-    founder: location.ownerName ? { '@type': 'Person', name: location.ownerName } : undefined,
+    founder: location.ownerName ? { '@type': 'Person', name: location.ownerName, jobTitle: 'Owner' } : undefined,
     address: address && {
       '@type': 'PostalAddress',
       streetAddress: address.street,
@@ -67,19 +80,18 @@ export function businessNode(location: Location, reviews: Review[] = []) {
       postalCode: address.zip,
       addressCountry: 'US',
     },
-    areaServed: location.serviceCities ? areaServedCities(location).map((name) => ({ '@type': 'City', name })) : undefined,
-    aggregateRating: rating,
+    openingHoursSpecification: openingHours(location.businessHours),
+    areaServed: areaServedCities(location).length ? areaServed(location) : undefined,
     sameAs: social.length ? social : undefined,
-    review: rating && reviews.length ? reviews.map(reviewSchema) : undefined,
   }
 }
 
 export function localBusinessSchema(location: Location) {
-  return { '@context': 'https://schema.org', ...businessNode(location, homepageReviews(location)) }
+  return { '@context': 'https://schema.org', ...businessNode(location) }
 }
 
-/** schema.org Service offered by the location. The reviews tagged for it go on its provider (the business), never on the Service. */
-export function serviceSchema({ location, name, path, description, reviews }: { location: Location; name: string; path: string; description?: string; reviews: Review[] }) {
+/** schema.org Service offered by the location; the business is a reference, the service area is listed once, here */
+export function serviceSchema({ location, name, path, description, image }: { location: Location; name: string; path: string; description?: string; image?: SanityImage }) {
   return {
     '@context': 'https://schema.org',
     '@type': 'Service',
@@ -87,12 +99,15 @@ export function serviceSchema({ location, name, path, description, reviews }: { 
     serviceType: name,
     url: absoluteUrl(path),
     description,
-    areaServed:
-      !marketName(location) && location.address?.city?.trim()
-        ? { '@type': 'City', name: location.address.city.trim() }
-        : { '@type': 'Place', name: cityOrPlace(location) },
-    provider: businessNode(location, reviews),
+    image: image ? urlFor(image).width(1200).fit('max').url() : undefined,
+    provider: businessRef(location),
+    areaServed: areaServed(location),
   }
+}
+
+/** A page about the business that isn't a Service or gallery (About, Warranty, Free estimate): refers to the business */
+export function webPageSchema({ location, type = 'WebPage', name, path }: { location: Location; type?: 'WebPage' | 'AboutPage'; name: string; path: string }) {
+  return { '@context': 'https://schema.org', '@type': type, name, url: absoluteUrl(path), about: businessRef(location) }
 }
 
 export function breadcrumbSchema(items: { name: string; url: string }[]) {

@@ -3,8 +3,8 @@ import { notFound } from 'next/navigation'
 
 import AboutPage from '@/components/about/AboutPage'
 import JsonLd from '@/components/JsonLd'
-import { aboutMeta, aboutPageLocation, aboutPeople, aboutVariant, ABOUT_PATH } from '@/lib/about'
-import { breadcrumbSchema, businessNode } from '@/lib/seo'
+import { aboutMeta, aboutPageLocation, aboutVariant, ABOUT_PATH } from '@/lib/about'
+import { breadcrumbSchema, webPageSchema } from '@/lib/seo'
 import { absoluteUrl } from '@/lib/site'
 import { urlFor } from '@/sanity/lib/image'
 import { getLocation } from '@/sanity/lib/fetch'
@@ -32,20 +32,11 @@ export async function generateMetadata({ params }: PageProps<'/[location]/about-
 export default async function AboutUsPage({ params }: PageProps<'/[location]/about-us'>) {
   const location = await load((await params).location)
   const url = absoluteUrl(`/${location.slug}/${ABOUT_PATH}`)
-  const staff = aboutPeople(location).filter((person) => !person.isOwner)
 
   return (
     <>
-      <JsonLd
-        data={{
-          '@context': 'https://schema.org',
-          ...businessNode(location),
-          founder: location.ownerName
-            ? { '@type': 'Person', name: location.ownerName, jobTitle: 'Owner', image: location.ownerPhoto ? urlFor(location.ownerPhoto).width(600).url() : undefined }
-            : undefined,
-          employee: staff.length ? staff.map((person) => ({ '@type': 'Person', name: person.name, jobTitle: person.title })) : undefined,
-        }}
-      />
+      {/* The business itself is on the location homepage; this page refers to it */}
+      <JsonLd data={webPageSchema({ location, type: 'AboutPage', name: aboutMeta(location, aboutVariant(location)).title, path: `/${location.slug}/${ABOUT_PATH}` })} />
       <JsonLd
         data={breadcrumbSchema([
           { name: location.name, url: absoluteUrl(`/${location.slug}`) },
