@@ -27,8 +27,8 @@ export default function OwnerSection({ location }: { location: Location }) {
   const photo = location.ownerActionPhoto ?? location.ownerPhoto
   const caption = location.ownerActionPhoto?.caption
   const since = location.ownerSinceYear
-  // Pronoun from Studio, or the owner's first name and neutral wording when none is set (lib/owner-copy.ts)
-  const body = ownerBody(location, first)
+  // Owner background, then the personal line, as written in Studio (lib/owner-copy.ts)
+  const body = ownerBody(location)
 
   return (
     <section className="bg-mist py-16 md:py-24">

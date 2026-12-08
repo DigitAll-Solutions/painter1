@@ -197,7 +197,7 @@ export const location = defineType({
       name: 'ownerPronoun',
       type: 'string',
       group: 'owner',
-      description: 'Used in the "Why homeowners call…" copy (e.g. "He does every estimate himself"). Leave empty to use the owner\'s first name instead ("Keith does every estimate personally"); never guessed.',
+      description: 'Used only in the homepage "From first visit to final walkthrough" steps for owner-led locations ("you have his direct number"). Leave empty to use the owner\'s first name instead ("Keith\'s direct number"); never guessed.',
       options: {
         list: [
           {title: 'He / his', value: 'he'},
@@ -220,9 +220,16 @@ export const location = defineType({
       type: 'text',
       rows: 2,
       group: 'owner',
-      description: "Shown exactly as written. Write full sentences, e.g. 'Keith opened Painter1 of Knoxville in 2019 after 15 years in construction.'",
+      description:
+        "Shown exactly as written. Write full sentences about the owner's story and how they work (who does the estimates, who runs the jobs), e.g. 'Keith opened Painter1 of Knoxville in 2020 after 23 years in home improvement. He walks every estimate himself.'",
     }),
-    defineField({name: 'ownerPersonalLine', type: 'text', rows: 2, group: 'owner', description: 'One personal line shown on the owner card for teams.'}),
+    defineField({
+      name: 'ownerPersonalLine',
+      type: 'text',
+      rows: 2,
+      group: 'owner',
+      description: "One personal line about the owner's life in the area, shown after the background on the owner card.",
+    }),
     defineField({
       name: 'ownerQuote',
       type: 'text',
