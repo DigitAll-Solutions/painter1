@@ -1,27 +1,13 @@
 // node --test: old WordPress URLs of live locations 308 to the right page, and no rule ever matches a URL
 // of a location that is still on WordPress (or our own pages). Uses Next's own path matcher.
 import assert from 'node:assert/strict'
-import { createRequire } from 'node:module'
 import { test } from 'node:test'
 
 import { LIVE_LOCATIONS, legacyRedirects } from './legacy-redirects.ts'
-
-const { pathToRegexp } = createRequire(import.meta.url)('next/dist/compiled/path-to-regexp') as {
-  pathToRegexp: (path: string, keys: { name: string | number }[], options: object) => RegExp
-}
+import { resolveRedirect } from './redirect-match.ts'
 
 /** Where `path` is redirected (first matching rule, like Next.js), or undefined */
-function resolve(path: string, rules = legacyRedirects()) {
-  for (const rule of rules) {
-    const keys: { name: string | number }[] = []
-    // Next.js matches custom routes with these options (strict, case-insensitive, '/' delimiter)
-    const match = pathToRegexp(rule.source, keys, { strict: true, sensitive: false, delimiter: '/' }).exec(path)
-    if (!match) continue
-    const params = Object.fromEntries(keys.map((key, i) => [key.name, match[i + 1]]))
-    return { status: rule.permanent ? 308 : 307, to: rule.destination.replace(/:(\w+)\*?/g, (_, name: string) => params[name] ?? '') }
-  }
-  return undefined
-}
+const resolve = (path: string, rules = legacyRedirects()) => resolveRedirect(path, rules)
 
 test('Knoxville: every confirmed old URL goes to its new page, permanently', () => {
   const cases: [string, string][] = [
