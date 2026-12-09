@@ -8,6 +8,7 @@ import CtaButton from '@/components/CtaButton'
 import JsonLd from '@/components/JsonLd'
 import SanityImage from '@/components/SanityImage'
 import Rich, { fillWarranty } from '@/components/warranty/Rich'
+import WarrantyExtras from '@/components/warranty/WarrantyExtras'
 import WarrantyShield from '@/components/warranty/WarrantyShield'
 import { hasWarrantyPage } from '@/lib/location'
 import { breadcrumbSchema, webPageSchema } from '@/lib/seo'
@@ -220,6 +221,9 @@ export default async function WarrantyPage({ params }: PageProps<'/[location]/wa
           </div>
         </section>
       )}
+
+      {/* This location's own extras, under the Painter1 terms (nothing without any) */}
+      <WarrantyExtras locationName={location.name} extras={location.warrantyExtras} />
 
       {/* Questions: a short contact block (it replaced the repair request form) */}
       {contact.links.length > 0 && (

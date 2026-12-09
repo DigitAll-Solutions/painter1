@@ -85,6 +85,8 @@ export type TeamMember = {
   namedInReviews?: boolean
 }
 
+export type WarrantyExtra = { _key?: string; title?: string; body?: string }
+
 export type Location = {
   _id: string
   name: string
@@ -154,6 +156,8 @@ export type Location = {
   warrantyButtonLabel?: string
   warrantyCtaHref?: string
   warrantyPdf?: { asset?: { url?: string; originalFilename?: string } }
+  /** This location's own perks on top of the Painter1 warranty (warranty page, under the Painter1 terms) */
+  warrantyExtras?: WarrantyExtra[]
   /** Homepage warranty band photo */
   warrantyImage?: SanityImage
   /** Warranty page hero photo (this location's own; no fallback) */

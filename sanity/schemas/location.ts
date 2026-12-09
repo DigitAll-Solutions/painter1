@@ -735,6 +735,25 @@ export const location = defineType({
       options: {accept: 'application/pdf'},
       description: 'Optional. Shows a "Download Warranty Sheet (PDF)" button on the warranty page.',
     }),
+    defineField({
+      name: 'warrantyExtras',
+      title: 'Local warranty extras',
+      type: 'array',
+      group: 'legal',
+      description: "Only perks this location offers on top of the Painter1 warranty. The Painter1 warranty itself is set by corporate and can't be changed here.",
+      validation: (rule) => rule.max(6),
+      of: [
+        defineArrayMember({
+          type: 'object',
+          name: 'warrantyExtra',
+          fields: [
+            defineField({name: 'title', type: 'string', validation: (rule) => rule.required().max(60)}),
+            defineField({name: 'body', type: 'text', rows: 3, validation: (rule) => rule.required().max(400)}),
+          ],
+          preview: {select: {title: 'title', subtitle: 'body'}},
+        }),
+      ],
+    }),
     {
       ...imageWithAlt('warrantyGraphic', 'Homepage warranty: graphic'),
       group: 'legal',
