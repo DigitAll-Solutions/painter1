@@ -123,13 +123,15 @@ export type Readiness = {
     draftFields: string[]
     oldUrls: number | null
     missingRedirects: number | null
+    /** Local warranty extras (info only: optional) */
+    warrantyExtras: number
   }
 }
 
 const hasImage = (value: unknown) => typeof (value as { asset?: { _ref?: unknown } } | undefined)?.asset?._ref === 'string'
 
 type Pair = { before?: unknown; after?: unknown }
-type ReportDoc = Doc & LocationDoc & { gtmId?: string; addressDisplay?: string }
+type ReportDoc = Doc & LocationDoc & { gtmId?: string; addressDisplay?: string; warrantyExtras?: { title?: string; body?: string }[] }
 
 export function readiness(input: ReadinessInput): Readiness {
   const doc = (input.published ?? input.draft ?? { _id: '' }) as ReportDoc
@@ -188,6 +190,7 @@ export function readiness(input: ReadinessInput): Readiness {
       draftFields,
       oldUrls: input.oldPaths?.length ?? null,
       missingRedirects: missing?.length ?? null,
+      warrantyExtras: (doc.warrantyExtras ?? []).filter((extra) => extra?.title?.trim() && extra?.body?.trim()).length,
     },
   }
 }

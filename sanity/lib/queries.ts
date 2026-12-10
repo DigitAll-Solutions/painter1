@@ -36,6 +36,8 @@ export const LOCATION_QUERY = defineQuery(`*[_type == "location" && slug.current
   ${ownOrBrand('warrantyImage')},
   ${ownOrBrand('warrantyPageImage')},
   warrantyPdf{asset->{url, originalFilename}},
+  warrantyExtrasIntro,
+  warrantyExtras[]{_key, title, body},
   ${ownOrBrand('warrantyGraphic')},
   galleryImages[defined(asset)]{
     _key, caption, title, projectType, area, city, "geo": geo{lat, lng}, "services": services[]._ref,

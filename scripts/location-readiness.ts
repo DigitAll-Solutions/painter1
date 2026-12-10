@@ -50,6 +50,7 @@ function printOne(report: Readiness) {
   console.log(`\n== ${report.slug}: ${report.pass ? 'PASS' : 'FAIL'} (${report.findings.filter((x) => x.level === 'fail').length} to fix, ${report.findings.filter((x) => x.level === 'warn').length} warnings)`)
   console.log(`   type ${f.type} · market name ${f.marketName} · address shown as ${f.addressDisplay} · ${f.cityState} · phone ${yesNo(f.phone)} · GTM ${f.gtmId} · lead recipients ${f.recipients ?? '?'}`)
   console.log(`   photos: hero ${yesNo(f.hero)} · owner ${yesNo(f.ownerPhoto)} · gallery ${f.gallery} · before/after pairs ${f.pairs} · old URLs ${f.oldUrls ?? 'no list'}`)
+  console.log(`   info: local warranty extras ${f.warrantyExtras} (optional)`)
   for (const level of ['fail', 'warn'] as const) {
     const items = report.findings.filter((x) => x.level === level)
     if (!items.length) continue
@@ -70,8 +71,9 @@ function printTable(reports: Readiness[]) {
     String(r.findings.filter((x) => x.area === 'Sample content').length),
     r.facts.draftFields.length ? String(r.facts.draftFields.length) : '-',
     r.facts.missingRedirects == null ? 'no list' : String(r.facts.missingRedirects),
+    String(r.facts.warrantyExtras),
   ])
-  const head = ['location', 'type', 'status', 'fix', 'warn', 'recipients', 'GTM', 'sample', 'draft fields', 'URLs w/o redirect']
+  const head = ['location', 'type', 'status', 'fix', 'warn', 'recipients', 'GTM', 'sample', 'draft fields', 'URLs w/o redirect', 'warranty extras']
   const widths = head.map((h, i) => Math.max(h.length, ...rows.map((row) => row[i].length)))
   const line = (cells: string[]) => cells.map((cell, i) => cell.padEnd(widths[i])).join('  ')
   console.log(line(head))

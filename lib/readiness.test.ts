@@ -53,6 +53,14 @@ test('a complete location passes', () => {
   assert.equal(report.facts.gallery, 1)
   assert.equal(report.facts.pairs, 1)
   assert.equal(report.facts.missingRedirects, 0)
+  assert.equal(report.facts.warrantyExtras, 0)
+})
+
+test('local warranty extras: counted as info, never a finding', () => {
+  const extras = [{ _key: 'a', title: 'Touch-ups', body: 'Twice a year.' }, { _key: 'b', title: 'No body yet' }]
+  const report = readiness(input({ published: { ...ready, warrantyExtras: extras } }))
+  assert.equal(report.facts.warrantyExtras, 1)
+  assert.deepEqual(report.findings, [])
 })
 
 test('missing basics fail with the exact field to fix', () => {

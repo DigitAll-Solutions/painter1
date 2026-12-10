@@ -8,6 +8,7 @@ import CtaButton from '@/components/CtaButton'
 import JsonLd from '@/components/JsonLd'
 import SanityImage from '@/components/SanityImage'
 import Rich, { fillWarranty } from '@/components/warranty/Rich'
+import WarrantyExtras from '@/components/warranty/WarrantyExtras'
 import WarrantyShield from '@/components/warranty/WarrantyShield'
 import { hasWarrantyPage } from '@/lib/location'
 import { breadcrumbSchema, webPageSchema } from '@/lib/seo'
@@ -196,6 +197,9 @@ export default async function WarrantyPage({ params }: PageProps<'/[location]/wa
           </div>
         </section>
       )}
+
+      {/* This location's own extras: after how repairs work, before the exclusions (nothing without any) */}
+      <WarrantyExtras locationName={location.name} intro={location.warrantyExtrasIntro} extras={location.warrantyExtras} beforeWhiteSection={!!terms.exclusions?.length} />
 
       {/* Exclusions */}
       {!!terms.exclusions?.length && (
