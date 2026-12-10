@@ -1,13 +1,14 @@
 /**
- * Sets a location's "Local warranty extras" (Location → Warranty) on its PUBLISHED document. Nothing
+ * Sets a location's "Local warranty extras" and, when prepared, its "Local warranty extras intro"
+ * (Location → Warranty) on its PUBLISHED document. Nothing
  * else changes, and no draft is created. Dry run unless --apply is given.
  *
  *   node --env-file=.env.local scripts/backup-sanity.ts
  *   node --env-file=.env.local scripts/add-warranty-extras.ts --slug=columbus
  *   node --env-file=.env.local scripts/add-warranty-extras.ts --slug=columbus --apply
  *
- * The extras for each slug are in EXTRAS below (approved wording only). A location that already has
- * extras is left alone (reported as KEPT) unless --force is given. Re-running changes nothing.
+ * The extras (and intro) for each slug are in EXTRAS / INTROS below (approved wording only). A field that
+ * already holds something else is left alone (reported as KEPT) unless --force is given. Re-running changes nothing.
  */
 import { pathToFileURL } from 'node:url'
 
@@ -32,6 +33,13 @@ export const EXTRAS: Record<string, Extra[]> = {
   ],
 }
 
+/** Approved intros per location slug (Rick, Dec 10, 2026); a slug without one keeps the page default */
+export const INTROS: Record<string, string> = {
+  columbus: "On top of the 2-Year Workmanship Warranty, Patrick's team includes a touch-up program with every Columbus project.",
+}
+
+export const INTRO_MAX = 220
+
 /** The same limits as the Studio (sanity/schemas/location.ts): at most 6; title ≤ 60, body ≤ 400, both required */
 export function validExtras(extras: Extra[]): string[] {
   const problems: string[] = []
@@ -44,6 +52,11 @@ export function validExtras(extras: Extra[]): string[] {
   return problems
 }
 
+export function validIntro(intro: string | undefined): string[] {
+  if (intro === undefined) return []
+  return !intro.trim() || intro.length > INTRO_MAX ? [`intro must be 1–${INTRO_MAX} characters (${intro.length})`] : []
+}
+
 function env(name: string) {
   const value = process.env[name]
   if (!value) throw new Error(`Missing ${name} (run with --env-file=.env.local)`)
@@ -54,13 +67,14 @@ async function main() {
   if (!SLUG) throw new Error(`--slug=<slug> is required (prepared: ${Object.keys(EXTRAS).join(', ')})`)
   const extras = EXTRAS[SLUG]
   if (!extras) throw new Error(`No extras prepared for "${SLUG}" (prepared: ${Object.keys(EXTRAS).join(', ')})`)
-  const problems = validExtras(extras)
+  const intro = INTROS[SLUG]
+  const problems = [...validExtras(extras), ...validIntro(intro)]
   if (problems.length) throw new Error(`Extras for "${SLUG}" break the Studio limits: ${problems.join('; ')}`)
 
   const token = APPLY ? env('SANITY_API_WRITE_TOKEN') : process.env.SANITY_API_WRITE_TOKEN || process.env.SANITY_API_READ_TOKEN
   const client = createClient({ projectId: env('NEXT_PUBLIC_SANITY_PROJECT_ID'), dataset: env('NEXT_PUBLIC_SANITY_DATASET'), apiVersion: '2025-01-01', token, useCdn: false, perspective: 'raw' })
-  const docs = await client.fetch<{ _id: string; _rev: string; name?: string; warrantyExtras?: unknown }[]>(
-    `*[_type == "location" && slug.current == $slug]{_id, _rev, name, warrantyExtras}`,
+  const docs = await client.fetch<{ _id: string; _rev: string; name?: string; warrantyExtras?: unknown; warrantyExtrasIntro?: string }[]>(
+    `*[_type == "location" && slug.current == $slug]{_id, _rev, name, warrantyExtras, warrantyExtrasIntro}`,
     { slug: SLUG },
   )
   const doc = docs.find((d) => !d._id.startsWith('drafts.'))
@@ -70,11 +84,12 @@ async function main() {
   console.log(`${APPLY ? 'APPLYING CHANGES' : 'DRY RUN — nothing will be written (pass --apply to write)'}  (dataset "${process.env.NEXT_PUBLIC_SANITY_DATASET}")\n`)
   console.log(`${SLUG}: ${doc._id} (published), "${doc.name}"`)
   if (draft) console.log(`  note: ${draft._id} exists and is not changed; publishing that draft later would replace these extras with the draft's`)
-  console.log(`  before: ${JSON.stringify(doc.warrantyExtras ?? null)}`)
-  console.log(`  after:  ${JSON.stringify(extras, null, 2).replace(/\n/g, '\n          ')}`)
+  console.log(`  warrantyExtrasIntro\n    before: ${JSON.stringify(doc.warrantyExtrasIntro ?? null)}\n    after:  ${intro === undefined ? '(not set by this script: page default)' : JSON.stringify(intro)}`)
+  console.log(`  warrantyExtras\n    before: ${JSON.stringify(doc.warrantyExtras ?? null)}`)
+  console.log(`    after:  ${JSON.stringify(extras, null, 2).replace(/\n/g, '\n            ')}`)
 
   const guard = new SafeWrite('add-warranty-extras')
-  const { set, any } = guard.plan(doc._id, doc, { set: { warrantyExtras: extras } })
+  const { set, any } = guard.plan(doc._id, doc, { set: { ...(intro === undefined ? {} : { warrantyExtrasIntro: intro }), warrantyExtras: extras } })
   guard.report()
   if (!APPLY || !any) {
     console.log(APPLY ? '\nNothing to do.' : '\nDry run complete. No changes written.')

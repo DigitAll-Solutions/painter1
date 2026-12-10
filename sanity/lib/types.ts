@@ -158,6 +158,8 @@ export type Location = {
   warrantyPdf?: { asset?: { url?: string; originalFilename?: string } }
   /** This location's own perks on top of the Painter1 warranty (warranty page, under the Painter1 terms) */
   warrantyExtras?: WarrantyExtra[]
+  /** One line above the extras; empty: the default in components/warranty/WarrantyExtras.tsx */
+  warrantyExtrasIntro?: string
   /** Homepage warranty band photo */
   warrantyImage?: SanityImage
   /** Warranty page hero photo (this location's own; no fallback) */

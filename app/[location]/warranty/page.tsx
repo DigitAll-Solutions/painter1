@@ -198,6 +198,9 @@ export default async function WarrantyPage({ params }: PageProps<'/[location]/wa
         </section>
       )}
 
+      {/* This location's own extras: after how repairs work, before the exclusions (nothing without any) */}
+      <WarrantyExtras locationName={location.name} intro={location.warrantyExtrasIntro} extras={location.warrantyExtras} beforeWhiteSection={!!terms.exclusions?.length} />
+
       {/* Exclusions */}
       {!!terms.exclusions?.length && (
         <section className="bg-white py-16 md:py-24">
@@ -221,9 +224,6 @@ export default async function WarrantyPage({ params }: PageProps<'/[location]/wa
           </div>
         </section>
       )}
-
-      {/* This location's own extras, under the Painter1 terms (nothing without any) */}
-      <WarrantyExtras locationName={location.name} extras={location.warrantyExtras} />
 
       {/* Questions: a short contact block (it replaced the repair request form) */}
       {contact.links.length > 0 && (

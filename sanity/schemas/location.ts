@@ -736,6 +736,14 @@ export const location = defineType({
       description: 'Optional. Shows a "Download Warranty Sheet (PDF)" button on the warranty page.',
     }),
     defineField({
+      name: 'warrantyExtrasIntro',
+      title: 'Local warranty extras intro',
+      type: 'string',
+      group: 'legal',
+      description: 'Optional one-line intro shown above your extras. Leave empty to use the default.',
+      validation: (rule) => rule.max(220),
+    }),
+    defineField({
       name: 'warrantyExtras',
       title: 'Local warranty extras',
       type: 'array',
